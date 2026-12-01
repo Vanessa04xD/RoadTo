@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maletas listas · Viaje a Guate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3e4ee; --surface:#ffffff; --soft:#f4f1ef; --ink:#151515; --muted:#8a8a8a; --line:#ece7e4;
+    --pink:#f7b5e9; --pink-d:#e05cc4; --yellow:#fae27c; --yellow-d:#f2c230; --blue:#a6e3f7; --blue-d:#38b6e0;
+    --green:#c6f3a2; --green-d:#5fcf3a; --lilac:#d9cbff; --lilac-d:#8b6cf0; --lime:#d4f56a; --beige:#efe6da; --beige-d:#b59a78;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .app{max-width:520px;margin:0 auto;padding:14px 14px 110px}
+
+  /* top bar */
+  .top{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+  .top .hello{flex:1;min-width:0}
+  .top .hello small{display:block;color:var(--muted);font-size:.78rem;font-weight:600}
+  .top .hello b{display:block;font-size:1.1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iconbtn{width:42px;height:42px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:1.05rem;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+
+  /* hero */
+  .hero{background:var(--lime);border-radius:30px;padding:20px 18px 18px;position:relative;overflow:hidden}
+  .hero h1{margin:0;font-size:1.55rem;line-height:1.12;font-weight:800;max-width:62%;letter-spacing:-.02em}
+  .hero .phrase{font-size:.82rem;font-weight:600;margin-top:8px;opacity:.75;max-width:60%}
+  .mascot{position:absolute;right:12px;top:14px;width:92px;height:92px;border-radius:44% 56% 52% 48%/50% 44% 56% 50%;background:var(--lilac);display:grid;place-items:center;font-size:2.9rem;animation:bob 3.2s ease-in-out infinite;box-shadow:inset -6px -8px 0 rgba(0,0,0,.06)}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+  .slider{margin-top:16px;height:14px;background:rgba(255,255,255,.65);border-radius:999px;position:relative}
+  .slider>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--pink-d),var(--lilac-d));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .slider>b{position:absolute;top:50%;width:22px;height:22px;margin-left:-11px;transform:translateY(-50%);border-radius:50%;background:#fff;border:5px solid var(--lilac-d);transition:left .45s cubic-bezier(.2,.8,.2,1)}
+  .hero-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:.8rem;font-weight:700;gap:8px}
+  .pill{background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:.85rem;white-space:nowrap}
+  .pill.light{background:var(--surface);color:var(--ink)}
+  .pill.on{background:var(--pink-d)}
+
+  /* stats chips */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .stat{background:var(--surface);border-radius:20px;padding:10px 8px;text-align:center}
+  .stat small{display:block;color:var(--muted);font-size:.72rem;font-weight:600}
+  .stat b{font-size:1.05rem;font-weight:800}
+
+  /* card base */
+  .card{background:var(--surface);border-radius:28px;padding:16px;margin-bottom:12px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+  .card-h h2{margin:0;font-size:1.12rem;font-weight:800;letter-spacing:-.01em}
+  .link{font-size:.8rem;font-weight:700;color:var(--muted)}
+
+  /* countdown strip */
+  .days{display:flex;justify-content:space-between;gap:4px}
+  .day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);font-weight:600;flex:1}
+  .day span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--ink);background:var(--soft);font-size:.82rem}
+  .day.today{color:var(--ink);font-weight:800}
+  .day.today span{background:var(--yellow)}
+  .day.trip span{background:var(--pink);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pink-d)}
+  .day.trip{color:var(--pink-d);font-weight:800}
+  .countdown{margin-top:12px;background:var(--soft);border-radius:18px;padding:10px 14px;font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  .countdown .big{font-size:1.4rem;font-weight:800}
+
+  /* people */
+  .people{display:flex;gap:10px;overflow-x:auto;padding:8px 6px 6px;margin:-6px -6px 0;scrollbar-width:none}
+  .people::-webkit-scrollbar{display:none}
+  .person{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;transition:transform .15s}
+  .ring>div{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.05rem;background:#fff}
+  .person.on .ring{transform:scale(1.06)}
+  .person.on .ring::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px solid var(--ink)}
+  .person .nm{font-size:.76rem;font-weight:700;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .person .pc{font-size:.7rem;color:var(--muted);font-weight:700;margin-top:-4px}
+  .person.add .ring{background:var(--soft);border:2px dashed #cfc7c2}
+  .person.add .ring>div{background:transparent;font-size:1.4rem;color:var(--muted)}
+
+  /* ranking */
+  .rank{display:flex;flex-direction:column;gap:8px}
+  .rk{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.88rem}
+  .rk .pos{width:28px;text-align:center;font-size:1.1rem}
+  .rk .bar{flex:1;height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+  .rk .bar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+  .rk .v{width:40px;text-align:right;color:var(--muted);font-size:.78rem}
+
+  /* view header */
+  .viewh{display:flex;align-items:center;gap:8px;margin:18px 2px 10px}
+  .viewh h2{margin:0;font-size:1.25rem;font-weight:800;flex:1;letter-spacing:-.01em}
+
+  /* section cards (pastel) */
+  .sec{border-radius:28px;padding:14px 14px 8px;margin-bottom:-14px;position:relative;box-shadow:0 -4px 14px rgba(80,40,70,.06)}
+  .sec:last-of-type{margin-bottom:12px}
+  .sec-h{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
+  .sec-ic{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:1.35rem;flex:none}
+  .sec-t{flex:1;min-width:0}
+  .sec-t b{display:block;font-weight:800;font-size:1rem}
+  .sec-t small{display:block;font-size:.76rem;opacity:.6;font-weight:600}
+  .sec-pct{font-weight:800;font-size:.8rem;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 10px}
+  .sec ul{list-style:none;margin:0;padding:0 0 18px}
+  .it{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid rgba(0,0,0,.06)}
+  .it .txt{flex:1;min-width:0}
+  .it .l{font-weight:600;font-size:.92rem;word-break:break-word}
+  .it.ok .l{text-decoration:line-through;opacity:.45}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:.72rem;font-weight:600;opacity:.75}
+  .tag{background:rgba(255,255,255,.8);border-radius:999px;padding:1px 8px;display:inline-flex;align-items:center;gap:4px}
+  .tag.none{background:var(--ink);color:#fff;opacity:.85}
+  .tag .d{width:8px;height:8px;border-radius:50%}
+  .ck{width:28px;height:28px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.18);background:rgba(255,255,255,.7);display:grid;place-items:center;transition:transform .15s}
+  .ck:active{transform:scale(.85)}
+  .ck.on{border-color:transparent;background:var(--ink)}
+  .ck.on::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .ib{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;opacity:.55;flex:none}
+  .ib.sure{opacity:1;background:var(--ink);color:#fff;width:auto;padding:0 10px;border-radius:999px;font-size:.7rem;font-weight:800}
+
+  .hint{background:var(--surface);border-radius:28px;padding:18px;text-align:center;margin-bottom:12px}
+  .hint p{margin:0 0 12px;font-weight:600;font-size:.92rem}
+  .empty{text-align:center;color:var(--muted);padding:24px;font-weight:600}
+
+  /* fab */
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:999px;padding:15px 26px;font-weight:800;font-size:.95rem;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:5;display:flex;gap:8px;align-items:center;white-space:nowrap;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}
+
+  /* sheet */
+  .modal{position:fixed;inset:0;background:rgba(30,15,25,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .modal.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:30px 30px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .22s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:.5}}
+  .sheet h3{margin:0 0 12px;font-size:1.2rem;font-weight:800}
+  .sheet label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin:12px 0 5px}
+  .in{width:100%;border:0;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:600;min-width:0}
+  .in:focus{outline:2px solid var(--ink)}
+  .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{background:var(--soft);border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:700}
+  .seg button.on{background:var(--ink);color:#fff}
+  .menu{display:grid;gap:8px}
+  .menu button{background:var(--soft);border-radius:18px;padding:14px;text-align:left;font-weight:700}
+  .menu button:disabled{opacity:.4}
+  .check-row{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600;font-size:.9rem}
+
+  .banner{background:#fff;border-radius:20px;padding:12px 14px;font-size:.85rem;font-weight:600;margin-bottom:12px;border-left:5px solid var(--yellow-d)}
+  .banner.err{border-left-color:#e04848}
+  .loading{text-align:center;color:var(--muted);padding:30px;font-weight:600}
+
+  .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:.88rem;transition:transform .3s;z-index:30;white-space:nowrap}
+  .toast.show{transform:translate(-50%,0)}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="iconbtn" id="faceSmall">🧳</div>
+    <div class="hello"><small id="hiLine">¡Hola, viajeros!</small><b id="tripName">Viaje a Guate 🇬🇹</b></div>
+    <button class="iconbtn" id="editTrip" aria-label="Editar viaje">✏️</button>
+  </div>
+
+  <div id="banner"></div>
+
+  <section class="hero">
+    <h1 id="heroTitle">Maletas al 0%</h1>
+    <div class="phrase" id="phrase">Cargando…</div>
+    <div class="mascot" id="mascot">😴</div>
+    <div class="slider"><i id="sl" style="width:0%"></i><b id="slk" style="left:0%"></b></div>
+    <div class="hero-foot"><span id="heroCount">—</span><button class="pill" id="fPending">Ver pendientes</button></div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><small>Viajeros</small><b id="stP">0</b></div>
+    <div class="stat"><small>Listas</small><b id="stD">0</b></div>
+    <div class="stat"><small>Faltan</small><b id="stF">0</b></div>
+  </div>
+
+  <section class="card" id="cdCard">
+    <div class="card-h"><h2>Cuenta regresiva</h2><button class="link" id="editTrip2">Cambiar fecha</button></div>
+    <div class="days" id="days"></div>
+    <div class="countdown" id="countdown"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Maletas</h2><span class="link">Tocá para ver</span></div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="card" id="rankCard" style="display:none">
+    <div class="card-h"><h2>🏆 ¿Quién va más listo?</h2></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <div class="viewh"><h2 id="viewTitle">Cosas del grupo</h2><button class="iconbtn" id="viewMenu" aria-label="Opciones">⋯</button></div>
+  <div id="list"><div class="loading">Cargando la lista…</div></div>
+</div>
+
+<button class="fab" id="fab">＋ Agregar cosa</button>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+const SECTIONS = [
+  ["pendientes","Antes de salir","📋","var(--lilac)"],
+  ["docs","Documentos","🪪","var(--pink)"],
+  ["dinero","Dinero","💵","var(--yellow)"],
+  ["ropa","Ropa","👕","var(--blue)"],
+  ["higiene","Higiene","🧴","var(--green)"],
+  ["salud","Salud","💊","var(--pink)"],
+  ["electro","Electrónicos","🔌","var(--yellow)"],
+  ["viaje","Para el camino","🎒","var(--blue)"],
+  ["comida","Comida y snacks","🍪","var(--green)"],
+  ["otros","Otros","📦","var(--beige)"]
+];
+const SEC = Object.fromEntries(SECTIONS.map(s => [s[0], s]));
+const COLORS = ["#e05cc4","#38b6e0","#5fcf3a","#f2a900","#8b6cf0","#ff7a59","#1fb5a3","#5c6bc0"];
+const PASTEL = {"#e05cc4":"#f7b5e9","#38b6e0":"#a6e3f7","#5fcf3a":"#c6f3a2","#f2a900":"#fae27c","#8b6cf0":"#d9cbff","#ff7a59":"#ffc9b8","#1fb5a3":"#b4efe6","#5c6bc0":"#cfd5f5"};
+
+const PERSONAL_TEMPLATE = [
+  ["docs","DUI o pasaporte vigente"],["docs","Licencia de conducir (si vas a manejar)"],["docs","Foto de tus documentos en el celular"],
+  ["dinero","Quetzales en efectivo"],["dinero","Tarjeta de débito/crédito (avisar al banco del viaje)"],
+  ["ropa","Camisas / blusas"],["ropa","Pantalones / shorts"],["ropa","Ropa interior y calcetines"],["ropa","Suéter o chumpa (en la noche hace frío)"],["ropa","Pijama"],["ropa","Zapatos cómodos para caminar"],["ropa","Sandalias"],
+  ["higiene","Cepillo y pasta de dientes"],["higiene","Desodorante"],["higiene","Shampoo y jabón"],["higiene","Bloqueador solar"],["higiene","Repelente"],
+  ["salud","Medicamentos personales"],["salud","Pastillas para el mareo"],
+  ["electro","Celular y cargador"],["electro","Power bank"],["electro","Audífonos"],
+  ["viaje","Mochila pequeña para el día"],["viaje","Botella de agua reutilizable"],["viaje","Sombrilla o capa de lluvia"]
+];
+const GROUP_TEMPLATE = [
+  ["pendientes","Confirmar hospedaje"],["pendientes","Confirmar transporte (bus / carro revisado)"],["pendientes","Cambiar dólares a quetzales"],["pendientes","Compartir itinerario con todos"],
+  ["salud","Botiquín compartido"],["comida","Snacks para el camino"],["comida","Agua para el viaje"],
+  ["electro","Bocina"],["electro","Extensión / regleta"],["otros","Bolsas para ropa sucia"]
+];
+const MOODS = [
+  [0,"😴","Todavía ni abrimos la maleta…"],
+  [25,"🙂","Vamos agarrando ritmo."],
+  [50,"😄","¡Ya vamos a medio camino!"],
+  [80,"🤩","¡Casi casi, ya huele a Guate!"],
+  [100,"🥳","¡Todo listo, a viajar!"]
+];
+
+const S = { items:{}, people:{}, meta:{}, view:"grupal", onlyPending:false, loaded:{items:false,people:false}, mode:"wait", sure:null };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const initial = n => (String(n||"?").trim()[0]||"?").toUpperCase();
+
+/* ---------- storage (Supabase) ---------- */
+const SB_URL = "https://nxluxtiqxgqllunadixr.supabase.co";
+const SB_KEY = "sb_publishable_bH3lYHuOV1V5vBFN0hNqvQ_kyiPoYAW";
+let sb = null;
+const toRow = obj => { const r = {...obj}; if("createdAt" in r){ r.created_ms = r.createdAt; delete r.createdAt; } return r; };
+const fromRow = r => { const o = {...r}; if("created_ms" in o){ o.createdAt = Number(o.created_ms); delete o.created_ms; } delete o.id; return o; };
+function localApply(col,id,obj,kind){
+  const bag = S[col]; if(!bag) return;
+  if(kind==="del") delete bag[id]; else if(kind==="patch") bag[id] = {...(bag[id]||{}),...obj}; else bag[id] = obj;
+}
+let rt; function soon(){ clearTimeout(rt); rt = setTimeout(render, 30); }
+async function put(path,obj){ const [col,id]=path.split("/"); localApply(col,id,obj,"set"); soon();
+  if(!sb) return; const {error} = await sb.from(col).upsert({id,...toRow(obj)}); if(error) fail(error); }
+async function putMany(col, rows){ rows.forEach(([id,obj])=>localApply(col,id,obj,"set")); soon();
+  if(!sb || !rows.length) return; const {error} = await sb.from(col).upsert(rows.map(([id,obj])=>({id,...toRow(obj)}))); if(error) fail(error); }
+async function patch(path,obj){ const [col,id]=path.split("/"); localApply(col,id,obj,"patch"); soon();
+  if(!sb) return; const {error} = await sb.from(col).update(toRow(obj)).eq("id",id); if(error) fail(error); }
+async function del(path){ const [col,id]=path.split("/"); localApply(col,id,null,"del"); soon();
+  if(!sb) return; const {error} = await sb.from(col).delete().eq("id",id); if(error) fail(error); }
+function fail(e){ console.warn(e); $("banner").innerHTML = `<div class="banner err">No se pudo guardar el último cambio. Revisá tu internet; al recargar se ve lo que sí quedó guardado.</div>`; loadAll(); }
+
+/* ---------- derived ---------- */
+const itemsFor = v => Object.entries(S.items).filter(([,it]) => (it.owner||"grupal")===v);
+const stats = arr => { const t=arr.length, d=arr.filter(([,it])=>it.done).length; return {t,d,p:t?Math.round(d*100/t):0}; };
+const personList = () => Object.entries(S.people).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+const mood = p => MOODS.filter(m => p>=m[0]).pop();
+function tripDays(){
+  const m = S.meta.trip||{}; if(!m.date) return null;
+  const d = new Date(m.date+"T00:00:00"); const t = new Date(); t.setHours(0,0,0,0);
+  return {date:d, days:Math.round((d-t)/86400000)};
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(S.view!=="grupal" && !S.people[S.view]) S.view="grupal";
+  const m = S.meta.trip||{};
+  $("tripName").textContent = m.name || "Viaje a Guate 🇬🇹";
+
+  const all = stats(Object.entries(S.items));
+  const md = mood(all.p);
+  $("heroTitle").textContent = `Maletas al ${all.p}%`;
+  $("phrase").textContent = all.t ? md[2] : "Agreguen a los viajeros para empezar.";
+  $("mascot").textContent = md[1]; $("faceSmall").textContent = md[1];
+  $("sl").style.width = all.p+"%"; $("slk").style.left = all.p+"%";
+  $("heroCount").textContent = all.t ? `${all.d} de ${all.t} cosas listas` : "Lista vacía";
+  $("fPending").textContent = S.onlyPending ? "Ver todo" : "Ver pendientes";
+  $("fPending").classList.toggle("on", S.onlyPending);
+  $("stP").textContent = personList().length; $("stD").textContent = all.d; $("stF").textContent = all.t-all.d;
+
+  // countdown
+  const td = tripDays(); const today = new Date(); today.setHours(0,0,0,0);
+  const short = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  let start = new Date(today);
+  if(td && td.days>6) start = new Date(td.date.getTime()-6*86400000);
+  let dh=""; for(let i=0;i<7;i++){ const d=new Date(start.getTime()+i*86400000);
+    const isT = d.getTime()===today.getTime(), isTrip = td && d.getTime()===td.date.getTime();
+    dh += `<div class="day ${isT?"today":""} ${isTrip?"trip":""}">${isTrip?"✈️":short[d.getDay()]}<span>${d.getDate()}</span></div>`; }
+  $("days").innerHTML = dh;
+  let cd;
+  if(!td) cd = `📅 <span>Poné la fecha de salida para ver la cuenta regresiva.</span>`;
+  else if(td.days>1) cd = `<span class="big">${td.days}</span><span>días para salir · ${td.date.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</span>`;
+  else if(td.days===1) cd = `🔥 <span>¡Salimos mañana! Revisen lo que falta.</span>`;
+  else if(td.days===0) cd = `✈️ <span>¡Hoy es el día! Buen viaje.</span>`;
+  else cd = `🏡 <span>El viaje ya pasó. Usá “Desmarcar todo” para revisar al regreso.</span>`;
+  $("countdown").innerHTML = cd;
+  $("hiLine").textContent = td && td.days>=0 && td.days<=1 ? "¡Ya casi nos vamos!" : "¡Hola, viajeros!";
+
+  // people
+  const g = stats(itemsFor("grupal"));
+  const ring = (p,c,pastel) => `background:conic-gradient(${c} ${p*3.6}deg, ${pastel} 0)`;
+  let ph = `<button class="person ${S.view==="grupal"?"on":""}" data-view="grupal"><div class="ring" style="${ring(g.p,"#151515","#e9e3df")}"><div>👥</div></div><span class="nm">Grupal</span><span class="pc">${g.p}%</span></button>`;
+  personList().forEach(([id,p]) => { const s=stats(itemsFor(id)); const c=p.color||COLORS[0];
+    ph += `<button class="person ${S.view===id?"on":""}" data-view="${id}"><div class="ring" style="${ring(s.p,c,PASTEL[c]||"#eee")}"><div style="color:${c}">${s.t&&s.p===100?"✅":esc(initial(p.name))}</div></div><span class="nm">${esc(p.name)}</span><span class="pc">${s.p}%</span></button>`; });
+  ph += `<button class="person add" id="addPerson"><div class="ring"><div>＋</div></div><span class="nm">Agregar</span><span class="pc">&nbsp;</span></button>`;
+  $("people").innerHTML = ph;
+
+  // ranking
+  const ppl = personList().map(([id,p])=>({id,p,s:stats(itemsFor(id))})).filter(x=>x.s.t);
+  $("rankCard").style.display = ppl.length>=2 ? "" : "none";
+  if(ppl.length>=2){
+    ppl.sort((a,b)=>b.s.p-a.s.p || b.s.d-a.s.d);
+    const medal = ["🥇","🥈","🥉"];
+    $("rank").innerHTML = ppl.map((x,i)=>`<div class="rk"><span class="pos">${medal[i]||i+1}</span><span style="width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.p.name)}</span><div class="bar"><i style="width:${x.s.p}%;background:${x.p.color}"></i></div><span class="v">${x.s.p}%</span></div>`).join("");
+  }
+
+  // list
+  const isG = S.view==="grupal"; const vp = S.people[S.view];
+  $("viewTitle").textContent = isG ? "Cosas del grupo" : `Maleta de ${vp.name}`;
+  $("fab").textContent = isG ? "＋ Agregar al grupo" : `＋ Agregar para ${vp.name.split(" ")[0]}`;
+  if(!(S.loaded.items && S.loaded.people)){ $("list").innerHTML = `<div class="loading">Cargando la lista…</div>`; return; }
+  const mine = itemsFor(S.view); const people = personList();
+  let out = "";
+  if(!mine.length) out += `<div class="hint"><p>${isG?"¿Arrancamos con una lista sugerida para el grupo?":`¿Cargamos la lista básica para ${esc(vp.name)}?`}</p><button class="pill" data-act="template">Usar lista sugerida</button></div>`;
+  let shown = 0;
+  SECTIONS.forEach(([key,label,icon,color]) => {
+    let rows = mine.filter(([,it]) => (SEC[it.section]?it.section:"otros")===key);
+    if(!rows.length) return;
+    const s = stats(rows);
+    if(S.onlyPending) rows = rows.filter(([,it])=>!it.done);
+    if(S.onlyPending && !rows.length) return;
+    rows.sort((a,b)=>(a[1].done-b[1].done)||((a[1].createdAt||0)-(b[1].createdAt||0)));
+    shown++;
+    out += `<section class="sec" style="background:${color}"><div class="sec-h"><div class="sec-ic">${icon}</div><div class="sec-t"><b>${label}</b><small>${s.d} de ${s.t} listas</small></div><span class="sec-pct">${s.p===100?"✓ Listo":s.p+"%"}</span></div><ul>`;
+    rows.forEach(([id,it]) => {
+      let meta = "";
+      if(it.qty && Number(it.qty)>1) meta += `<span class="tag">× ${esc(it.qty)}</span>`;
+      if(isG){ const a = it.assignee && S.people[it.assignee];
+        meta += a ? `<span class="tag"><span class="d" style="background:${a.color}"></span>Lo lleva ${esc(a.name)}</span>` : (people.length?`<span class="tag none">Sin responsable</span>`:""); }
+      if(it.note) meta += `<span>${esc(it.note)}</span>`;
+      out += `<li class="it ${it.done?"ok":""}" data-id="${id}">
+        <button class="ck ${it.done?"on":""}" data-act="toggle" aria-label="Marcar listo"></button>
+        <div class="txt" data-act="edit"><div class="l">${esc(it.text)}</div>${meta?`<div class="meta">${meta}</div>`:""}</div>
+        <button class="ib ${S.sure===id?"sure":""}" data-act="delete" aria-label="Quitar">${S.sure===id?"¿Quitar?":"✕"}</button></li>`;
+    });
+    out += `</ul></section>`;
+  });
+  if(mine.length && !shown) out += `<div class="hint"><p>¡No falta nada aquí! 🎉</p><button class="pill light" id="showAll">Ver todo</button></div>`;
+  $("list").innerHTML = out || `<div class="empty">Nada por aquí todavía.</div>`;
+  const sa = $("showAll"); if(sa) sa.onclick = () => { S.onlyPending=false; render(); };
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html,focus=true){ $("sheet").innerHTML=html; $("modal").classList.add("open"); const f=$("sheet").querySelector("input[type=text],input:not([type])"); if(f&&focus) setTimeout(()=>f.focus(),60); }
+function closeSheet(){ $("modal").classList.remove("open"); }
+$("modal").addEventListener("click", e => { if(e.target.id==="modal" || e.target.closest("[data-close]")) closeSheet(); });
+function segPicker(name, sel){ return `<div class="seg" data-seg="${name}">${SECTIONS.map(([k,l,i])=>`<button type="button" data-v="${k}" class="${k===sel?"on":""}">${i} ${l}</button>`).join("")}</div><input type="hidden" name="${name}" value="${sel}">`; }
+function wireSeg(){ $("sheet").querySelectorAll("[data-seg]").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return; seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  $("sheet").querySelector(`input[name="${seg.dataset.seg}"]`).value = b.dataset.v; })); }
+const peopleOptions = sel => `<option value="">Sin responsable</option>` + personList().map(([pid,p])=>`<option value="${pid}" ${sel===pid?"selected":""}>${esc(p.name)}</option>`).join("");
+
+function addSheet(){
+  const isG = S.view==="grupal"; const def = isG ? "pendientes" : "ropa";
+  openSheet(`<h3>${isG?"Agregar al grupo":"Agregar para "+esc(S.people[S.view].name)}</h3><form id="af" autocomplete="off">
+    <label>Qué hay que llevar o hacer</label><input class="in" name="text" maxlength="120" required placeholder="ej. Cargador del carro">
+    <label>Sección</label>${segPicker("section",def)}
+    <div style="display:flex;gap:8px"><div style="flex:1"><label>Cantidad</label><input class="in" name="qty" type="number" min="1" value="1"></div>
+    ${isG&&personList().length?`<div style="flex:2"><label>Quién lo lleva</label><select class="in" name="assignee">${peopleOptions("")}</select></div>`:""}</div>
+    <label class="check-row"><input type="checkbox" name="again" checked> Seguir agregando</label>
+    <div class="acts"><button type="button" class="pill light" data-close>Cerrar</button><button class="pill">Agregar</button></div></form>`);
+  wireSeg();
+  $("af").onsubmit = e => { e.preventDefault(); const f=new FormData(e.target); const text=f.get("text").trim(); if(!text) return;
+    put("items/"+uid(), {text, section:f.get("section"), owner:S.view, assignee:f.get("assignee")||"", qty:Math.max(1,parseInt(f.get("qty"))||1), note:"", done:false, createdAt:Date.now()});
+    toast("Agregado ✓");
+    if(f.get("again")){ e.target.text.value=""; e.target.qty.value=1; e.target.text.focus(); } else closeSheet(); };
+}
+
+function editItem(id){
+  const it = S.items[id]; if(!it) return;
+  const isG = (it.owner||"grupal")==="grupal"; const ppl = personList();
+  openSheet(`<h3>Editar</h3><form id="ef" autocomplete="off">
+    <label>Qué es</label><input class="in" name="text" value="${esc(it.text)}" maxlength="120" required>
+    <label>Sección</label>${segPicker("section", SEC[it.section]?it.section:"otros")}
+    <div style="display:flex;gap:8px"><div style="flex:1"><label>Cantidad</label><input class="in" name="qty" type="number" min="1" value="${esc(it.qty||1)}"></div>
+    <div style="flex:2"><label>Es de</label><select class="in" name="owner"><option value="grupal" ${isG?"selected":""}>👥 Grupal</option>${ppl.map(([pid,p])=>`<option value="${pid}" ${it.owner===pid?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div></div>
+    ${ppl.length?`<label>Quién lo lleva (si es grupal)</label><select class="in" name="assignee">${peopleOptions(it.assignee)}</select>`:""}
+    <label>Nota (opcional)</label><input class="in" name="note" value="${esc(it.note||"")}" maxlength="80" placeholder="ej. en la maleta grande">
+    <div class="acts"><button type="button" class="pill light" data-close>Cancelar</button><button class="pill">Guardar</button></div></form>`,false);
+  wireSeg();
+  $("ef").onsubmit = e => { e.preventDefault(); const f=new FormData(e.target); const owner=f.get("owner");
+    patch("items/"+id, {text:f.get("text").trim()||it.text, section:f.get("section"), qty:Math.max(1,parseInt(f.get("qty"))||1), note:f.get("note").trim(), owner, assignee: owner==="grupal" ? (f.get("assignee")||"") : ""});
+    closeSheet(); };
+}
+
+function personSheet(id){
+  const p = id ? S.people[id] : null;
+  openSheet(`<h3>${p?"Editar viajero":"Nuevo viajero"}</h3><form id="pf" autocomplete="off">
+    <label>Nombre</label><input class="in" name="name" value="${esc(p?.name||"")}" maxlength="30" required placeholder="ej. Vane">
+    ${p?"":`<label class="check-row"><input type="checkbox" name="tpl" checked> Cargarle la lista básica de maleta</label>`}
+    <div class="acts">${p?`<button type="button" class="pill light" style="margin-right:auto;color:#d33" id="rmP">Quitar</button>`:""}<button type="button" class="pill light" data-close>Cancelar</button><button class="pill">${p?"Guardar":"Agregar"}</button></div></form>`);
+  $("pf").onsubmit = async e => { e.preventDefault(); const f=new FormData(e.target); const name=f.get("name").trim(); if(!name) return;
+    if(p){ patch("people/"+id,{name}); closeSheet(); return; }
+    const pid=uid(); const color=COLORS[personList().length%COLORS.length];
+    closeSheet(); await put("people/"+pid,{name,color,createdAt:Date.now()});
+    if(f.get("tpl")) await loadTemplate(pid);
+    S.view=pid; render(); toast(`¡${name} se apuntó al viaje! ✈️`); };
+  if(p) $("rmP").onclick = () => { const n=itemsFor(id).length;
+    openSheet(`<h3>¿Quitar a ${esc(p.name)}?</h3><p style="font-weight:600">Se borran sus ${n} cosas. Lo grupal que tenía asignado queda sin responsable.</p>
+      <div class="acts"><button class="pill light" data-close>Cancelar</button><button class="pill" style="background:#d33" id="rmOk">Sí, quitar</button></div>`,false);
+    $("rmOk").onclick = async () => { closeSheet();
+      for(const [iid] of itemsFor(id)) await del("items/"+iid);
+      for(const [iid,it] of Object.entries(S.items)) if(it.assignee===id) await patch("items/"+iid,{assignee:""});
+      await del("people/"+id); S.view="grupal"; render(); }; };
+}
+
+function tripSheet(){
+  const m = S.meta.trip||{};
+  openSheet(`<h3>Datos del viaje</h3><form id="tf">
+    <label>Nombre del viaje</label><input class="in" name="name" value="${esc(m.name||"Viaje a Guate 🇬🇹")}" maxlength="50">
+    <label>Fecha de salida</label><input class="in" name="date" type="date" value="${esc(m.date||"")}">
+    <div class="acts"><button type="button" class="pill light" data-close>Cancelar</button><button class="pill">Guardar</button></div></form>`,false);
+  $("tf").onsubmit = e => { e.preventDefault(); const f=new FormData(e.target); put("meta/trip",{name:f.get("name").trim(),date:f.get("date")}); closeSheet(); };
+}
+
+function viewMenu(){
+  const isG=S.view==="grupal"; const mine=itemsFor(S.view); const done=mine.filter(([,it])=>it.done).length;
+  const unassigned = isG ? mine.filter(([,it])=>!it.assignee && !it.done).length : 0;
+  openSheet(`<h3>${isG?"Opciones del grupo":"Opciones de "+esc(S.people[S.view].name)}</h3><div class="menu">
+    <button id="m1">✨ Agregar lista sugerida</button>
+    ${isG && personList().length>1 && unassigned ? `<button id="m4">🎲 Repartir ${unassigned} cosas sin responsable</button>` : ""}
+    <button id="m5">📋 Copiar lo que falta (para WhatsApp)</button>
+    <button id="m2" ${done?"":"disabled"}>↺ Desmarcar todo (${done}) — para el regreso</button>
+    ${isG?"":`<button id="m3">✏️ Cambiar nombre o quitar viajero</button>`}
+    <button data-close>Cerrar</button></div>`,false);
+  $("m1").onclick = async () => { closeSheet(); await loadTemplate(S.view); toast("Lista sugerida agregada ✨"); };
+  $("m2").onclick = async () => { closeSheet(); for(const [id,it] of mine) if(it.done) await patch("items/"+id,{done:false}); toast("Todo desmarcado ↺"); };
+  $("m5").onclick = () => copyPending();
+  if($("m4")) $("m4").onclick = async () => { closeSheet(); await shuffleAssign(); };
+  if(!isG) $("m3").onclick = () => personSheet(S.view);
+}
+
+async function shuffleAssign(){
+  const ppl = personList().map(([id])=>id);
+  const load = Object.fromEntries(ppl.map(id=>[id,0]));
+  itemsFor("grupal").forEach(([,it])=>{ if(it.assignee && load[it.assignee]!==undefined) load[it.assignee]++; });
+  const todo = itemsFor("grupal").filter(([,it])=>!it.assignee && !it.done).sort(()=>Math.random()-.5);
+  for(const [id] of todo){ const who = ppl.slice().sort((a,b)=>load[a]-load[b] || Math.random()-.5)[0]; load[who]++; await patch("items/"+id,{assignee:who}); }
+  toast("¡Repartido parejo! 🎲");
+}
+
+async function copyPending(){
+  const m = S.meta.trip||{};
+  let txt = `🧳 ${m.name||"Viaje a Guate"} — lo que falta\n`;
+  const block = (title, arr, showA) => { const p = arr.filter(([,it])=>!it.done); if(!p.length) return;
+    txt += `\n*${title}*\n` + p.map(([,it])=>{ const a = showA && it.assignee && S.people[it.assignee]; return `• ${it.text}${it.qty>1?` (×${it.qty})`:""}${a?` → ${a.name}`:""}`; }).join("\n") + "\n"; };
+  block("👥 Grupal", itemsFor("grupal"), true);
+  personList().forEach(([id,p]) => block(p.name, itemsFor(id), false));
+  try{ await navigator.clipboard.writeText(txt.trim()); closeSheet(); toast("Copiado, pegalo en el chat 📋"); }
+  catch(e){ openSheet(`<h3>Copiá este texto</h3><textarea class="in" style="height:50vh;font-size:.8rem" readonly>${esc(txt.trim())}</textarea><div class="acts"><button class="pill" data-close>Listo</button></div>`,false); }
+}
+
+async function loadTemplate(owner){
+  const tpl = owner==="grupal" ? GROUP_TEMPLATE : PERSONAL_TEMPLATE;
+  const have = new Set(itemsFor(owner).map(([,it])=>String(it.text).toLowerCase()));
+  let t = Date.now();
+  const rows = tpl.filter(([,text])=>!have.has(text.toLowerCase())).map(([section,text])=>[uid(),{text,section,owner,assignee:"",qty:1,note:"",done:false,createdAt:t++}]);
+  await putMany("items", rows);
+}
+
+/* ---------- fx ---------- */
+let tt; function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),1800); }
+function celebrate(){
+  const c=$("confetti"); const cols=["#f7b5e9","#fae27c","#a6e3f7","#c6f3a2","#d9cbff","#e05cc4"];
+  for(let i=0;i<60;i++){ const p=document.createElement("i"); p.style.left=Math.random()*100+"vw"; p.style.background=cols[i%cols.length];
+    p.style.animationDelay=(Math.random()*.4)+"s"; p.style.animationDuration=(1.2+Math.random()*.9)+"s"; c.appendChild(p); }
+  setTimeout(()=>c.innerHTML="",2600);
+}
+
+/* ---------- events ---------- */
+$("people").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="addPerson") return personSheet();
+  if(b.dataset.view){ S.view=b.dataset.view; S.sure=null; render(); $("viewTitle").scrollIntoView({behavior:"smooth",block:"start"}); } });
+$("list").addEventListener("click", e => {
+  const el=e.target.closest("[data-act]"); if(!el) return; const act=el.dataset.act;
+  if(act==="template") return loadTemplate(S.view);
+  const id=el.closest("li")?.dataset.id; if(!id) return;
+  if(act==="toggle"){
+    const done=!S.items[id].done; const bSec=stats(itemsFor(S.view)).p; const bAll=stats(Object.entries(S.items)).p;
+    patch("items/"+id,{done}); render();
+    if(done){ const aAll=stats(Object.entries(S.items)).p, aSec=stats(itemsFor(S.view)).p;
+      if(aAll===100 && bAll<100){ celebrate(); toast("¡Todos listos para Guate! 🥳"); }
+      else if(aSec===100 && bSec<100){ celebrate(); toast(S.view==="grupal"?"¡Lo del grupo está listo! 🎉":`¡${S.people[S.view].name} tiene su maleta lista! 🎉`); } }
+  }
+  else if(act==="edit") editItem(id);
+  else if(act==="delete"){ if(S.sure===id){ S.sure=null; del("items/"+id); }
+    else { S.sure=id; render(); setTimeout(()=>{ if(S.sure===id){ S.sure=null; render(); } },3000); } }
+});
+$("fPending").onclick = () => { S.onlyPending=!S.onlyPending; render(); $("viewTitle").scrollIntoView({behavior:"smooth",block:"start"}); };
+$("viewMenu").onclick = viewMenu;
+$("editTrip").onclick = tripSheet; $("editTrip2").onclick = tripSheet;
+$("fab").onclick = addSheet;
+
+/* ---------- boot ---------- */
+async function loadAll(){
+  try{
+    const [it,pp,mt] = await Promise.all(["items","people","meta"].map(t=>sb.from(t).select("*")));
+    for(const r of [it,pp,mt]) if(r.error) throw r.error;
+    const map = rows => Object.fromEntries(rows.map(r=>[r.id, fromRow(r)]));
+    S.items = map(it.data); S.people = map(pp.data); S.meta = map(mt.data);
+    S.loaded.items = S.loaded.people = true;
+    if($("banner").querySelector(".load")) $("banner").innerHTML = "";
+    render();
+  }catch(e){ console.warn(e); $("banner").innerHTML = `<div class="banner err load">No se pudo cargar la lista. Revisá tu internet y recargá la página.</div>`; }
+}
+render();
+try{
+  sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:false}});
+  loadAll();
+  sb.channel("viaje").on("postgres_changes",{event:"*",schema:"public"}, p => {
+    const col = p.table; if(!S[col]) return;
+    if(p.eventType==="DELETE"){ if(p.old && p.old.id) delete S[col][p.old.id]; }
+    else if(p.new && p.new.id) S[col][p.new.id] = fromRow(p.new);
+    soon();
+  }).subscribe(status => { if(status==="SUBSCRIBED") loadAll(); });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") loadAll(); });
+}catch(e){ console.warn(e); $("banner").innerHTML = `<div class="banner err load">No se pudo conectar. Revisá tu internet y recargá la página.</div>`; }
+</script>
+</body>
+</html>
